@@ -1,0 +1,9 @@
+Sube aquí los videos, audios y fotos de las categorías por votación.
+Los nombres tienen que coincidir con los de config.js (o cambia la ruta en config.js):
+
+  Mejor Audio  → audio-1.mp3, audio-2.mp3, audio-3.mp3
+  Mejor Video  → video-1.mp4, video-2.mp4, video-3.mp4
+  Mejor Foto   → foto-1.jpg,  foto-2.jpg,  foto-3.jpg
+
+Los audios de WhatsApp vienen en .opus: renómbralos o cambia la extensión en config.js
+(Chrome los reproduce). Los videos de iPhone (.mov) conviene pasarlos a .mp4.

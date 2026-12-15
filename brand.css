@@ -1,0 +1,23 @@
+@font-face{font-family:Bristone;src:url(fonts/Bristone-Medium.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"BR Sonoma";src:url(fonts/BRSonoma-Regular.otf) format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"BR Sonoma";src:url(fonts/BRSonoma-Medium.otf) format("opentype");font-weight:500;font-display:swap}
+@font-face{font-family:"BR Sonoma";src:url(fonts/BRSonoma-Bold.otf) format("opentype");font-weight:700;font-display:swap}
+:root{--ink:#0E0B13;--lima:#D9FF3D;--rosa:#FF3D9A;--mandarina:#FF7A2F;--violeta:#7A5CFF;--crema:#F6F1E7;--muted:#CFC8D8;
+--g-unwrap:linear-gradient(90deg,#FF3D9A,#FF7A2F 60%,#FFC24D);--g-after:linear-gradient(90deg,#7A5CFF,#FF3D9A);--g-glow:linear-gradient(90deg,#D9FF3D,#6EF0C2);
+--card:rgba(246,241,231,.07);--line:rgba(246,241,231,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--crema);font-family:"BR Sonoma",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+radial-gradient(42vmax 36vmax at 100% 0%,rgba(255,61,154,.55),transparent 70%),
+radial-gradient(40vmax 34vmax at 0% 100%,rgba(122,92,255,.55),transparent 70%),
+radial-gradient(28vmax 24vmax at 100% 85%,rgba(255,122,47,.32),transparent 70%),
+radial-gradient(24vmax 20vmax at 0% 22%,rgba(217,255,61,.14),transparent 70%),var(--ink);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{filter:hue-rotate(-12deg) saturate(1.15)}}
+.bri{font-family:Bristone,"Arial Black",sans-serif;font-weight:500;letter-spacing:.005em}
+.gt{background:var(--g-unwrap);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gt-glow{background:var(--g-glow);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-flex;align-items:center;gap:.5em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:.6em 1.1em;font-size:.8em}
+.pill.lima{background:var(--lima);color:var(--ink)}.pill.after{background:var(--g-after)}.pill.unwrap{background:var(--g-unwrap);color:var(--ink)}.pill.line{border:1px solid rgba(246,241,231,.35)}
+.sticker{background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.45);font-family:Bristone,sans-serif;transform:rotate(-7deg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px}
+button{font:inherit;color:inherit}
