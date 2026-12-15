@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E0B13">
+<title>Pandilla Unwrapped 2026</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+body{min-height:100dvh;overflow-x:hidden}
+#app{position:relative;z-index:1;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:18px;max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-size:15px;line-height:1}
+.logo b{display:block;font-size:22px}
+.me{font-size:13px;font-weight:700;letter-spacing:.08em;padding:8px 12px;border-radius:999px;border:1px solid var(--line);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{margin:0;font-size:40px;line-height:.98}
+h2{margin:0;font-size:28px;line-height:1.02}
+.lead{font-size:18px;line-height:1.4;color:#E4DDEB;margin:0}
+.small{font-size:14px;color:var(--muted);line-height:1.45}
+.center{text-align:center;align-items:center}
+.grow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+input{width:100%;font:500 20px "BR Sonoma",sans-serif;color:var(--crema);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;outline:none}
+input:focus{border-color:var(--lima)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 14px;font-weight:500;font-size:15px}
+.chip.on{background:var(--lima);color:var(--ink);border-color:var(--lima)}
+.cta{width:100%;border:0;border-radius:20px;padding:18px;font:700 17px "BR Sonoma";letter-spacing:.12em;background:var(--g-unwrap);color:var(--ink)}
+.cta:disabled{opacity:.5}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:8px}
+.err{color:#FF8FB8;font-size:15px;min-height:20px}
+/* timer */
+.timer{display:flex;align-items:center;gap:12px}
+.timer .n{font-size:34px;min-width:64px}
+.bar{flex:1;height:10px;border-radius:99px;background:rgba(246,241,231,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g-glow);border-radius:99px;transition:width .2s linear}
+.timer.hot .n{color:var(--rosa)} .timer.hot .bar i{background:var(--g-unwrap)}
+/* modo botones */
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:16px;min-height:76px;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.opt:active{transform:scale(.98)}
+.opt .k{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--g-after);font-family:Bristone;font-size:20px}
+.opt .t{font-weight:700;font-size:20px;line-height:1.15}
+.opt .s{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:3px}
+/* mantener */
+.opt .fill{position:absolute;inset:0;background:var(--g-unwrap);opacity:.85;transform-origin:left;transform:scaleX(0);z-index:0}
+.opt>*:not(.fill){position:relative;z-index:1}
+.hint{font-size:13px;letter-spacing:.14em;color:var(--lima);font-weight:700;text-transform:uppercase}
+/* sobres */
+.env{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.env .sobre{width:calc(50% - 6px)}
+.sobre{perspective:900px;height:170px;border:0;background:none;padding:0}
+.sobre .in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.sobre.open .in{transform:rotateY(180deg)}
+.sobre .fa,.sobre .fb{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center}
+.sobre .fa{background:linear-gradient(160deg,#FF3D9A,#FF7A2F);color:var(--ink);overflow:hidden}
+.sobre .fa:before{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:linear-gradient(160deg,#ff5fae,#ff8a46);clip-path:polygon(0 0,100% 0,50% 100%);opacity:.9}
+.sobre .fa span{position:relative;font-family:Bristone;font-size:44px}
+.sobre .fb{background:var(--crema);color:var(--ink);transform:rotateY(180deg)}
+.sobre .fb .t{font-weight:700;font-size:18px;line-height:1.15}
+.sobre .fb .s{font-size:12px;opacity:.7}
+.mini{border:0;border-radius:999px;padding:9px 16px;background:var(--ink);color:var(--lima);font-weight:700;font-size:13px;letter-spacing:.1em}
+/* swipe */
+.sw{position:relative;touch-action:pan-y}
+.swcard{min-height:250px;border-radius:30px;padding:26px;background:linear-gradient(160deg,rgba(122,92,255,.55),rgba(255,61,154,.45));border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:10px;transition:transform .25s,opacity .25s}
+.swcard .t{font-family:Bristone;font-size:30px;line-height:1.05}
+.swcard .s{font-size:16px;color:#F1EAF7}
+.swnav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.arrow{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(246,241,231,.25)}.dots i.on{background:var(--lima)}
+/* stickers */
+.stk{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:10px 0}
+.stk button{border:0;padding:16px 20px;font-size:22px;line-height:1.05;max-width:100%}
+.stk button small{display:block;font-family:"BR Sonoma";font-size:12px;opacity:.65;margin-top:4px}
+/* estados */
+.big{font-size:clamp(28px,9vw,56px);line-height:.95}
+.pulse{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.score{display:flex;justify-content:space-around;padding:18px;width:100%}
+.score div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.score b{font-family:Bristone;font-size:34px}
+.score span{font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.lock{padding:22px;display:flex;flex-direction:column;gap:8px}
+.wave{display:flex;gap:5px;align-items:center;height:46px;justify-content:center}
+.wave i{width:6px;border-radius:3px;background:var(--lima);animation:wv 1s ease-in-out infinite}
+.wave i:nth-child(3n){background:var(--rosa)}.wave i:nth-child(4n){background:var(--mandarina)}
+@keyframes wv{50%{transform:scaleY(.35)}}
+.off{z-index:5;position:fixed;left:12px;right:12px;bottom:12px;background:#3a1020;border:1px solid var(--rosa);border-radius:14px;padding:10px 14px;font-size:13px;display:none}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="app"></div>
+<div class="off" id="off">Sin conexión… reintentando</div>
+<script>
+const ROSTER = ["Romi","Yassim","Ana C","Sergio","Tabatha","Hector","Katherine","Anapau","Carlos","Juanse","Camila","Daniela","Giulio","Andrea"];
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let pid = localStorage.getItem("pu_pid") || "";
+let myName = localStorage.getItem("pu_name") || "";
+let S = null, R = {}, offset = 0, sig = "", ui = { sw: 0, openEnv: null }, sending = false, pollT;
+const now = () => Date.now() + offset;
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+async function api(path, body) {
+  const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  const j = await r.json().catch(() => ({ ok: false, error: "Error de red" }));
+  if (!r.ok && j.ok === undefined) j.ok = false;
+  return j;
+}
+
+async function poll() {
+  clearTimeout(pollT);
+  try {
+    const j = await api("state?pid=" + encodeURIComponent(pid));
+    document.getElementById("off").style.display = "none";
+    offset = j.now - Date.now();
+    if (pid && j.me === null) { pid = ""; localStorage.removeItem("pu_pid"); }
+    if (S && j.state.round !== S.round) ui = { sw: 0, openEnv: null };
+    S = j.state; R = j;
+    const s = JSON.stringify([S.seq, S.phase, S.round, j.myAnswer, j.myScore, j.myRound, !!pid]);
+    if (s !== sig) { sig = s; render(); }
+  } catch (e) { document.getElementById("off").style.display = "block"; }
+  const ph = S && S.phase;
+  pollT = setTimeout(poll, ph === "open" ? 1200 : ph === "intro" || ph === "closed" ? 1800 : 3000);
+}
+
+const header = () => `<div class="top"><div class="logo bri">PANDILLA<b class="gt">UNWRAPPED</b></div>${myName ? `<div class="me">${esc(myName)}</div>` : ""}</div>`;
+
+function render() {
+  if (!pid) return renderJoin();
+  const ph = S ? S.phase : "lobby";
+  if (ph === "open") return renderOpen();
+  if (ph === "intro") return renderIntro();
+  if (ph === "closed") return screen(`<div class="pill line">${esc(S.title)}</div><h1 class="bri big">¡TIEMPO!</h1><p class="lead">Las respuestas están cerradas. Mira la pantalla grande 👀</p><div class="wave">${"<i></i>".repeat(14)}</div>`);
+  if (ph === "reveal") return renderReveal();
+  if (ph === "leaderboard") return renderBoard("TABLA DE POSICIONES");
+  if (ph === "end") return renderBoard("RESULTADO FINAL");
+  return renderLobby();
+}
+const screen = (inner, extra = "") => { app.innerHTML = header() + `<div class="grow center">${inner}</div>` + extra; };
+
+function renderJoin(err = "") {
+  app.innerHTML = header() + `
+  <div class="grow">
+    <div class="sticker" style="align-self:flex-start;padding:12px 18px;font-size:20px">REGISTRO</div>
+    <h1 class="bri">¿QUIÉN<br><span class="gt">ERES?</span></h1>
+    <p class="lead">Elige tu nombre para jugar. Vas a adivinar ganadores, sumar puntos y votar.</p>
+    <div class="chips">${ROSTER.map((n) => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <input id="nm" maxlength="24" placeholder="O escribe tu nombre" autocomplete="off" value="${esc(myName)}">
+    <div class="err" id="err">${esc(err)}</div>
+    <button class="cta" id="go">ENTRAR AL JUEGO</button>
+  </div>`;
+  const nm = document.getElementById("nm");
+  app.querySelectorAll(".chip").forEach((c) => (c.onclick = () => { nm.value = c.dataset.n; app.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === c)); }));
+  document.getElementById("go").onclick = async (e) => {
+    e.target.disabled = true;
+    const j = await api("join", { name: nm.value, id: pid || undefined });
+    if (!j.ok) { e.target.disabled = false; document.getElementById("err").textContent = j.error || "No se pudo registrar"; return; }
+    pid = j.player.id; myName = j.player.name;
+    localStorage.setItem("pu_pid", pid); localStorage.setItem("pu_name", myName);
+    buzz(30); sig = ""; poll();
+  };
+}
+
+function renderLobby() {
+  screen(`
+    <div class="sticker pop" style="padding:14px 22px;font-size:24px">¡ESTÁS DENTRO!</div>
+    <h1 class="bri">HOLA, <span class="gt">${esc(myName.toUpperCase())}</span></h1>
+    <p class="lead">Deja esta pantalla abierta. Cuando empiece cada categoría, aquí te aparecen las opciones.</p>
+    <div class="card" style="padding:18px;text-align:left;display:flex;flex-direction:column;gap:10px">
+      <div class="hint">CÓMO SE GANA</div>
+      <div class="small"><b style="color:var(--crema)">Adivina:</b> 10 pts si aciertas, +3 / +2 / +1 a los 3 más rápidos que aciertan.</div>
+      <div class="small"><b style="color:var(--crema)">Votación:</b> no suma puntos, gana el más votado.</div>
+    </div>
+    <div class="wave">${"<i></i>".repeat(14)}</div>`,
+    `<button class="link" id="out">No soy ${esc(myName)}</button>`);
+  document.getElementById("out").onclick = () => { if (confirmOut()) { localStorage.removeItem("pu_pid"); pid = ""; sig = ""; render(); } };
+}
+function confirmOut() { return true; }
+
+function renderIntro() {
+  if (S.catId === "special") return screen(`<div class="sticker pop" style="padding:14px 22px;font-size:24px">MENCIÓN ESPECIAL</div><h1 class="bri">${esc((S.title || "").toUpperCase())}</h1><p class="lead">${esc(S.subtitle || "")}</p>`);
+  const vote = S.kind === "vote";
+  screen(`
+    <div class="pill ${vote ? "after" : "lima"}">${vote ? "VOTACIÓN · NO SUMA" : "ADIVINA · SUMA PUNTOS"}</div>
+    <h1 class="bri">${esc((S.title || "").toUpperCase())}</h1>
+    <p class="lead">${esc(S.subtitle || "")}</p>
+    <div class="pulse small">Prepárate… se abre en segundos</div>`);
+}
+
+function timerHTML() { return `<div class="timer" id="tm"><div class="n bri">--</div><div class="bar"><i></i></div></div>`; }
+function tick() {
+  const el = document.getElementById("tm");
+  if (el && S && S.phase === "open") {
+    const left = Math.max(0, S.endsAt - now());
+    el.querySelector(".n").textContent = Math.ceil(left / 1000);
+    el.querySelector("i").style.width = (100 * left) / (S.seconds * 1000) + "%";
+    el.classList.toggle("hot", left < 5000);
+    if (left <= 0 && !R.myAnswer && !app.dataset.tu) { app.dataset.tu = 1; render(); }
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderOpen() {
+  const vote = S.kind === "vote", opts = S.options || [];
+  const left = S.endsAt - now();
+  if (R.myAnswer) {
+    const o = opts.find((x) => x.id === R.myAnswer.choice) || {};
+    return screen(`${timerHTML()}
+      <div class="card lock pop">
+        <div class="hint">${vote ? "VOTO ENVIADO" : "RESPUESTA ENVIADA"} 🔒</div>
+        <h2 class="bri">${esc(o.label || "")}</h2>
+        ${vote ? "" : `<div class="small">Fuiste el <b style="color:var(--lima)">#${R.myAnswer.rank}</b> en responder. Si aciertas: 10 pts + bonus si estás entre los 3 primeros que aciertan.</div>`}
+      </div>
+      <p class="small">Espera a que se cierre la votación…</p>`);
+  }
+  delete app.dataset.tu;
+  if (left <= 0) return screen(`<h1 class="bri big">⏰</h1><h2 class="bri">SE ACABÓ EL TIEMPO</h2><p class="lead">Esta no la alcanzaste. Atento a la siguiente.</p>`);
+  const head = `${timerHTML()}<div class="pill ${vote ? "after" : "lima"}" style="align-self:flex-start">${vote ? "VOTACIÓN" : "ADIVINA EL GANADOR"}</div><h2 class="bri">${esc((S.title || "").toUpperCase())}</h2>`;
+  const mode = S.mode || "botones";
+  let body = "";
+  if (mode === "sobres") {
+    body = `<p class="small">Abre los sobres y elige uno.</p><div class="env">${opts.map((o, i) => `
+      <button class="sobre ${ui.openEnv === o.id ? "open" : ""}" data-env="${esc(o.id)}"><div class="in">
+        <div class="fa"><span>${i + 1}</span></div>
+        <div class="fb"><div class="t">${esc(o.label)}</div>${o.sub ? `<div class="s">${esc(o.sub)}</div>` : ""}<span class="mini" data-pick="${esc(o.id)}">ELEGIR</span></div>
+      </div></button>`).join("")}</div>`;
+  } else if (mode === "mantener") {
+    body = `<div class="hint">MANTÉN PRESIONADO PARA ELEGIR</div><div class="opts">${opts.map((o, i) => `
+      <button class="opt hold" data-hold="${esc(o.id)}"><span class="fill"></span><span class="k">${"ABCDEFGH"[i]}</span><span class="t">${esc(o.label)}${o.sub ? `<span class="s">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
+  } else if (mode === "swipe") {
+    const i = Math.min(ui.sw, opts.length - 1), o = opts[i] || {};
+    body = `<p class="small">Desliza para ver las opciones.</p><div class="sw" id="sw">
+      <div class="swcard" id="swc"><div class="hint">${i + 1} DE ${opts.length}</div><div class="t">${esc(o.label)}</div>${o.sub ? `<div class="s">${esc(o.sub)}</div>` : ""}</div>
+      <div class="swnav"><button class="arrow" id="prev" aria-label="Anterior">←</button><div class="dots">${opts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><button class="arrow" id="next" aria-label="Siguiente">→</button></div>
+      <button class="cta" style="margin-top:14px" data-pick="${esc(o.id)}">¡ES ESTE!</button></div>`;
+  } else if (mode === "stickers") {
+    const rot = [-7, 5, -3, 8, -6, 4, -9, 6];
+    body = `<p class="small">Toca el sticker.</p><div class="stk">${opts.map((o, i) => `<button class="sticker" style="transform:rotate(${rot[i % 8]}deg)" data-pick="${esc(o.id)}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</button>`).join("")}</div>`;
+  } else {
+    body = `<div class="opts">${opts.map((o, i) => `<button class="opt" data-pick="${esc(o.id)}"><span class="k">${"ABCDEFGH"[i]}</span><span class="t">${esc(o.label)}${o.sub ? `<span class="s">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
+  }
+  app.innerHTML = header() + `<div style="display:flex;flex-direction:column;gap:16px">${head}${body}<div class="err" id="err"></div></div>`;
+  app.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); send(b.dataset.pick); }));
+  app.querySelectorAll("[data-env]").forEach((b) => (b.onclick = () => { if (ui.openEnv !== b.dataset.env) { ui.openEnv = b.dataset.env; buzz(15); renderOpen(); } }));
+  app.querySelectorAll("[data-hold]").forEach(holdify);
+  if (mode === "swipe") {
+    const go = (d) => { ui.sw = (ui.sw + d + opts.length) % opts.length; buzz(10); renderOpen(); };
+    document.getElementById("prev").onclick = () => go(-1);
+    document.getElementById("next").onclick = () => go(1);
+    const sw = document.getElementById("swc"); let x0 = null;
+    sw.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+    sw.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); });
+  }
+}
+
+function holdify(b) {
+  let t0 = 0, raf = 0;
+  const fill = b.querySelector(".fill"), DUR = 800;
+  const step = () => { const p = Math.min(1, (performance.now() - t0) / DUR); fill.style.transform = `scaleX(${p})`; if (p >= 1) { stop(); buzz(40); send(b.dataset.hold); } else raf = requestAnimationFrame(step); };
+  const start = (e) => { e.preventDefault(); t0 = performance.now(); buzz(8); raf = requestAnimationFrame(step); };
+  const stop = () => { cancelAnimationFrame(raf); if (!sending) fill.style.transform = "scaleX(0)"; };
+  b.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, stop));
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+async function send(choice) {
+  if (sending || R.myAnswer) return;
+  sending = true; buzz([20, 40, 20]);
+  const j = await api("answer", { pid, round: S.round, choice });
+  sending = false;
+  if (j.ok) { R.myAnswer = { choice: j.answer.choice, rank: j.answer.rank }; sig = ""; renderOpen(); }
+  else { const e = document.getElementById("err"); if (e) e.textContent = j.error || "No se pudo enviar"; }
+}
+
+function renderReveal() {
+  const opts = S.options || [], win = opts.find((o) => o.id === S.correct) || {};
+  const mine = R.myAnswer && opts.find((o) => o.id === R.myAnswer.choice);
+  if (S.kind === "vote") {
+    return screen(`<div class="pill after">RESULTADO</div><h2 class="bri">${esc((S.title || "").toUpperCase())}</h2>
+      <div class="sticker pop" style="padding:18px 24px;font-size:30px">${esc(win.label || "—")}</div>
+      <p class="lead">${mine ? `Votaste por ${esc(mine.label)}.` : "No votaste en esta."}</p>`);
+  }
+  const ok = R.myAnswer && R.myAnswer.choice === S.correct;
+  const pts = (R.myRound && R.myRound.points) || 0;
+  if (ok) buzz([60, 60, 120]);
+  screen(`
+    <div class="pill ${ok ? "lima" : "line"}">${esc((S.title || "").toUpperCase())}</div>
+    <h1 class="bri big pop ${ok ? "gt-glow" : ""}">${ok ? "¡ACERTASTE!" : mine ? "NOP." : "NO RESPONDISTE"}</h1>
+    <p class="lead">Ganó <b>${esc(win.label || "")}</b>${ok ? "" : mine ? `. Tú dijiste ${esc(mine.label)}.` : "."}</p>
+    ${ok ? `<div class="sticker pop" style="padding:14px 22px;font-size:34px">+${pts} PTS</div>` : ""}
+    ${scoreBox()}`);
+}
+const scoreBox = () => R.myScore ? `<div class="card score"><div><b class="gt">${R.myScore.points}</b><span>PUNTOS</span></div><div><b>#${R.myScore.rank}</b><span>DE ${R.myScore.of}</span></div></div>` : "";
+function renderBoard(t) {
+  const r = R.myScore || { rank: "-", points: 0 };
+  const msg = r.rank === 1 ? "Vas primero. Que no se te suba." : r.rank <= 3 ? "Estás en el podio 🔥" : "Todavía hay tiempo de remontar.";
+  screen(`<div class="pill lima">${t}</div><h1 class="bri big">#${r.rank}</h1><p class="lead">${S.phase === "end" ? "Gracias por jugar 💛" : msg}</p>${scoreBox()}`);
+}
+
+poll(); tick();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { sig = ""; poll(); } });
+</script>
+</body>
+</html>
