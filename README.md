@@ -16,6 +16,8 @@ Los datos (jugadores, respuestas y puntos) se guardan en **Netlify Blobs**, que 
 - Todo está en `public/config.js`: títulos, opciones, ganadores, premios, tiempo y forma de votar (`mode`).
 - Categorías por votación: cambia las opciones de ejemplo (por ejemplo **Premio Polinización**).
 - Videos, audios y fotos: súbelos a `public/media/` (ver `LEEME.txt`).
+- Caras de los participantes: `public/people/` (se usan en opciones, ganadores, tabla y podio).
+- Música de fondo (El Sonidito): `public/media/sonidito.mp3`. Suena en las diapositivas de inicio y durante cada cuenta regresiva.
 
 ## 3. La noche del evento
 1. Abre `/tv` en la laptop, ingresa el PIN y presiona **F** (pantalla completa).
@@ -24,6 +26,9 @@ Los datos (jugadores, respuestas y puntos) se guardan en **Netlify Blobs**, que 
 4. En cada categoría el orden es: Intro → Votación (temporizador) → Revelación → Tabla.
    Durante la votación tienes **+15s**, **Cerrar** y **Reabrir** en la barra de abajo (mueve el mouse).
 5. Si alguien cambió de celular y su nombre "ya está registrado": ⚙ Panel → ✕ junto a su nombre.
+
+## Bonus final
+- Antes del podio hay una carrera de taps de 10 segundos ("La Persecución"). Los 3 que más tocan ganan 13, 12 y 11 pts (se cambia en `bonus.points` de `config.js`).
 
 ## Puntos
 - Categorías de **estadística / algoritmo** (adivinar): 10 pts si aciertas, +3 / +2 / +1 a los 3 más rápidos que aciertan.

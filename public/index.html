@@ -23,7 +23,7 @@ h2{margin:0;font-size:28px;line-height:1.02}
 input{width:100%;font:500 20px "BR Sonoma",sans-serif;color:var(--crema);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;outline:none}
 input:focus{border-color:var(--lima)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 14px;font-weight:500;font-size:15px}
+.chip{border:1px solid var(--line);background:var(--card);font-weight:500;font-size:14px}
 .chip.on{background:var(--lima);color:var(--ink);border-color:var(--lima)}
 .cta{width:100%;border:0;border-radius:20px;padding:18px;font:700 17px "BR Sonoma";letter-spacing:.12em;background:var(--g-unwrap);color:var(--ink)}
 .cta:disabled{opacity:.5}
@@ -79,11 +79,19 @@ input:focus{border-color:var(--lima)}
 .score div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .score b{font-family:Bristone;font-size:34px}
 .score span{font-size:12px;letter-spacing:.16em;color:var(--muted)}
-.lock{padding:22px;display:flex;flex-direction:column;gap:8px}
+.lock{padding:22px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
 .wave{display:flex;gap:5px;align-items:center;height:46px;justify-content:center}
 .wave i{width:6px;border-radius:3px;background:var(--lima);animation:wv 1s ease-in-out infinite}
 .wave i:nth-child(3n){background:var(--rosa)}.wave i:nth-child(4n){background:var(--mandarina)}
 @keyframes wv{50%{transform:scaleY(.35)}}
+.fc{border-radius:50%;object-fit:cover;display:block;flex:none}
+.tapbtn{width:270px;height:270px;border-radius:50%;border:0;background:var(--g-unwrap);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:Bristone;font-size:36px;color:var(--ink);box-shadow:0 20px 50px rgba(255,61,154,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .06s}
+.tapbtn img{width:120px;height:120px;border-radius:50%;pointer-events:none}
+.tapbtn:disabled{opacity:.35;filter:grayscale(.6)}
+.tapbtn.hit{transform:scale(.93)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:18px}
+.chip .fc{width:56px;height:56px}
 .off{z-index:5;position:fixed;left:12px;right:12px;bottom:12px;background:#3a1020;border:1px solid var(--rosa);border-radius:14px;padding:10px 14px;font-size:13px;display:none}
 </style>
 </head>
@@ -92,7 +100,9 @@ input:focus{border-color:var(--lima)}
 <div id="app"></div>
 <div class="off" id="off">Sin conexión… reintentando</div>
 <script>
-const ROSTER = ["Romi","Yassim","Ana C","Sergio","Tabatha","Hector","Katherine","Anapau","Carlos","Juanse","Camila","Daniela","Giulio","Andrea"];
+const ROSTER = [["Romi","romi"],["Yassim","yassim"],["Ana C","anac"],["Sergio","sergio"],["Tabatha","tabatha"],["Hector","hector"],["Katherine","katherine"],["Anapau","anapau"],["Carlos","carlos"],["Juanse","juanse"],["Camila","camila"],["Daniela","daniela"],["Giulio","giulio"],["Andrea","andrea"]];
+const myPhoto = (n) => { const r = ROSTER.find((x) => x[0].toLowerCase() === String(n || "").toLowerCase()); return r ? `people/${r[1]}.webp` : ""; };
+const img = (src, s, cls = "") => src ? `<img class="fc ${cls}" src="${esc(src)}" alt="" style="width:${s}px;height:${s}px">` : "";
 const app = document.getElementById("app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let pid = localStorage.getItem("pu_pid") || "";
@@ -124,13 +134,14 @@ async function poll() {
   pollT = setTimeout(poll, ph === "open" ? 1200 : ph === "intro" || ph === "closed" ? 1800 : 3000);
 }
 
-const header = () => `<div class="top"><div class="logo bri">PANDILLA<b class="gt">UNWRAPPED</b></div>${myName ? `<div class="me">${esc(myName)}</div>` : ""}</div>`;
+const header = () => `<div class="top"><div class="logo bri">PANDILLA<b class="gt">UNWRAPPED</b></div>${myName ? `<div class="me" style="display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px">${img(myPhoto(myName), 28)}${esc(myName)}</div>` : ""}</div>`;
 
 function render() {
   if (!pid) return renderJoin();
   const ph = S ? S.phase : "lobby";
   if (ph === "open") return renderOpen();
   if (ph === "intro") return renderIntro();
+  if (ph === "closed" && S.kind === "tap" && TAP.round === S.round) return screen(`<div class="pill unwrap">BONUS FINAL</div><h1 class="bri big">¡TIEMPO!</h1><p class="lead">Hiciste <b>${TAP.count}</b> taps. Mira la pantalla 👀</p>`);
   if (ph === "closed") return screen(`<div class="pill line">${esc(S.title)}</div><h1 class="bri big">¡TIEMPO!</h1><p class="lead">Las respuestas están cerradas. Mira la pantalla grande 👀</p><div class="wave">${"<i></i>".repeat(14)}</div>`);
   if (ph === "reveal") return renderReveal();
   if (ph === "leaderboard") return renderBoard("TABLA DE POSICIONES");
@@ -145,7 +156,7 @@ function renderJoin(err = "") {
     <div class="sticker" style="align-self:flex-start;padding:12px 18px;font-size:20px">REGISTRO</div>
     <h1 class="bri">¿QUIÉN<br><span class="gt">ERES?</span></h1>
     <p class="lead">Elige tu nombre para jugar. Vas a adivinar ganadores, sumar puntos y votar.</p>
-    <div class="chips">${ROSTER.map((n) => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="chips">${ROSTER.map(([n, s]) => `<button class="chip" data-n="${esc(n)}">${img(`people/${s}.webp`, 56)}${esc(n)}</button>`).join("")}</div>
     <input id="nm" maxlength="24" placeholder="O escribe tu nombre" autocomplete="off" value="${esc(myName)}">
     <div class="err" id="err">${esc(err)}</div>
     <button class="cta" id="go">ENTRAR AL JUEGO</button>
@@ -164,7 +175,7 @@ function renderJoin(err = "") {
 
 function renderLobby() {
   screen(`
-    <div class="sticker pop" style="padding:14px 22px;font-size:24px">¡ESTÁS DENTRO!</div>
+    ${img(myPhoto(myName), 120, "pop")}<div class="sticker pop" style="padding:14px 22px;font-size:24px">¡ESTÁS DENTRO!</div>
     <h1 class="bri">HOLA, <span class="gt">${esc(myName.toUpperCase())}</span></h1>
     <p class="lead">Deja esta pantalla abierta. Cuando empiece cada categoría, aquí te aparecen las opciones.</p>
     <div class="card" style="padding:18px;text-align:left;display:flex;flex-direction:column;gap:10px">
@@ -179,6 +190,7 @@ function renderLobby() {
 function confirmOut() { return true; }
 
 function renderIntro() {
+  if (S.kind === "tap") return screen(`<div class="pill unwrap">BONUS FINAL · SUMA PUNTOS</div><h1 class="bri">${esc((S.title || "").toUpperCase())}</h1><p class="lead">${esc(S.subtitle || "")}</p>${img("people/bonus-exploradora.webp", 120, "pop")}<div class="pulse small">Prepárate para tocar el botón lo más rápido que puedas</div>`);
   if (S.catId === "special") return screen(`<div class="sticker pop" style="padding:14px 22px;font-size:24px">MENCIÓN ESPECIAL</div><h1 class="bri">${esc((S.title || "").toUpperCase())}</h1><p class="lead">${esc(S.subtitle || "")}</p>`);
   const vote = S.kind === "vote";
   screen(`
@@ -201,7 +213,34 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
+let TAP = { round: null, count: 0, sent: 0, final: false };
+function renderTap() {
+  if (TAP.round !== S.round) TAP = { round: S.round, count: 0, sent: 0, final: false };
+  app.innerHTML = header() + `<div class="grow center" style="gap:14px">
+    <div class="pill unwrap">BONUS FINAL · SUMA PUNTOS</div>
+    <h2 class="bri">¡AYUDA A LA EXPLORADORA A ESCAPAR!</h2>
+    <div id="tapst" class="hint">Prepárate…</div>
+    <button id="tapbtn" class="tapbtn" disabled><img src="people/bonus-exploradora.webp" alt=""><span>¡CORRE!</span></button>
+    <div class="bri gt" style="font-size:64px;line-height:1" id="tapn">${TAP.count}</div><div class="small">taps</div></div>`;
+  const btn = document.getElementById("tapbtn"), n = document.getElementById("tapn"), stx = document.getElementById("tapst");
+  const active = () => S.phase === "open" && now() >= S.startsAt && now() <= S.endsAt;
+  btn.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!active()) return; TAP.count++; n.textContent = TAP.count; btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 60); buzz(6); });
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  const sendTap = async () => { if (TAP.count > TAP.sent) { const c = TAP.count; const j = await api("tap", { pid, round: TAP.round, count: c }); if (j.ok) TAP.sent = Math.max(TAP.sent, c); } };
+  const loop = () => {
+    if (!document.body.contains(btn) || S.kind !== "tap") return;
+    const t = now();
+    if (S.phase === "open" && t < S.startsAt) { btn.disabled = true; stx.textContent = "Empieza en " + Math.ceil((S.startsAt - t) / 1000) + "…"; }
+    else if (active()) { btn.disabled = false; stx.textContent = "¡TOCA SIN PARAR! " + Math.ceil((S.endsAt - t) / 1000) + " s"; }
+    else { btn.disabled = true; stx.textContent = "¡TIEMPO! Mira la pantalla"; if (!TAP.final) { TAP.final = true; sendTap(); } }
+    requestAnimationFrame(loop);
+  };
+  loop();
+  clearInterval(TAP.iv); TAP.iv = setInterval(() => { if (S.kind === "tap" && TAP.round === S.round) sendTap(); else clearInterval(TAP.iv); }, 600);
+}
+
 function renderOpen() {
+  if (S.kind === "tap") return renderTap();
   const vote = S.kind === "vote", opts = S.options || [];
   const left = S.endsAt - now();
   if (R.myAnswer) {
@@ -209,7 +248,7 @@ function renderOpen() {
     return screen(`${timerHTML()}
       <div class="card lock pop">
         <div class="hint">${vote ? "VOTO ENVIADO" : "RESPUESTA ENVIADA"} 🔒</div>
-        <h2 class="bri">${esc(o.label || "")}</h2>
+        ${img(o.photo, 80)}<h2 class="bri">${esc(o.label || "")}</h2>
         ${vote ? "" : `<div class="small">Fuiste el <b style="color:var(--lima)">#${R.myAnswer.rank}</b> en responder. Si aciertas: 10 pts + bonus si estás entre los 3 primeros que aciertan.</div>`}
       </div>
       <p class="small">Espera a que se cierre la votación…</p>`);
@@ -223,22 +262,22 @@ function renderOpen() {
     body = `<p class="small">Abre los sobres y elige uno.</p><div class="env">${opts.map((o, i) => `
       <button class="sobre ${ui.openEnv === o.id ? "open" : ""}" data-env="${esc(o.id)}"><div class="in">
         <div class="fa"><span>${i + 1}</span></div>
-        <div class="fb"><div class="t">${esc(o.label)}</div>${o.sub ? `<div class="s">${esc(o.sub)}</div>` : ""}<span class="mini" data-pick="${esc(o.id)}">ELEGIR</span></div>
+        <div class="fb">${img(o.photo, 56)}<div class="t">${esc(o.label)}</div>${o.sub ? `<div class="s">${esc(o.sub)}</div>` : ""}<span class="mini" data-pick="${esc(o.id)}">ELEGIR</span></div>
       </div></button>`).join("")}</div>`;
   } else if (mode === "mantener") {
     body = `<div class="hint">MANTÉN PRESIONADO PARA ELEGIR</div><div class="opts">${opts.map((o, i) => `
-      <button class="opt hold" data-hold="${esc(o.id)}"><span class="fill"></span><span class="k">${"ABCDEFGH"[i]}</span><span class="t">${esc(o.label)}${o.sub ? `<span class="s">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
+      <button class="opt hold" data-hold="${esc(o.id)}"><span class="fill"></span>${o.photo ? img(o.photo, 52) : `<span class="k">${"ABCDEFGH"[i]}</span>`}<span class="t">${esc(o.label)}${o.sub ? `<span class="s">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
   } else if (mode === "swipe") {
     const i = Math.min(ui.sw, opts.length - 1), o = opts[i] || {};
     body = `<p class="small">Desliza para ver las opciones.</p><div class="sw" id="sw">
-      <div class="swcard" id="swc"><div class="hint">${i + 1} DE ${opts.length}</div><div class="t">${esc(o.label)}</div>${o.sub ? `<div class="s">${esc(o.sub)}</div>` : ""}</div>
+      <div class="swcard" id="swc" style="align-items:center;text-align:center"><div class="hint">${i + 1} DE ${opts.length}</div>${img(o.photo, 120)}<div class="t">${esc(o.label)}</div>${o.sub ? `<div class="s">${esc(o.sub)}</div>` : ""}</div>
       <div class="swnav"><button class="arrow" id="prev" aria-label="Anterior">←</button><div class="dots">${opts.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div><button class="arrow" id="next" aria-label="Siguiente">→</button></div>
       <button class="cta" style="margin-top:14px" data-pick="${esc(o.id)}">¡ES ESTE!</button></div>`;
   } else if (mode === "stickers") {
     const rot = [-7, 5, -3, 8, -6, 4, -9, 6];
-    body = `<p class="small">Toca el sticker.</p><div class="stk">${opts.map((o, i) => `<button class="sticker" style="transform:rotate(${rot[i % 8]}deg)" data-pick="${esc(o.id)}">${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</button>`).join("")}</div>`;
+    body = `<p class="small">Toca el sticker.</p><div class="stk">${opts.map((o, i) => `<button class="sticker" style="transform:rotate(${rot[i % 8]}deg)" data-pick="${esc(o.id)}">${o.photo ? `<span style="display:flex;justify-content:center;margin-bottom:8px">${img(o.photo, 58)}</span>` : ""}${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</button>`).join("")}</div>`;
   } else {
-    body = `<div class="opts">${opts.map((o, i) => `<button class="opt" data-pick="${esc(o.id)}"><span class="k">${"ABCDEFGH"[i]}</span><span class="t">${esc(o.label)}${o.sub ? `<span class="s">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
+    body = `<div class="opts">${opts.map((o, i) => `<button class="opt" data-pick="${esc(o.id)}">${o.photo ? img(o.photo, 52) : `<span class="k">${"ABCDEFGH"[i]}</span>`}<span class="t">${esc(o.label)}${o.sub ? `<span class="s">${esc(o.sub)}</span>` : ""}</span></button>`).join("")}</div>`;
   }
   app.innerHTML = header() + `<div style="display:flex;flex-direction:column;gap:16px">${head}${body}<div class="err" id="err"></div></div>`;
   app.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); send(b.dataset.pick); }));
@@ -274,11 +313,20 @@ async function send(choice) {
 }
 
 function renderReveal() {
+  if (S.kind === "tap") {
+    const res = S.results || [], i = res.findIndex((x) => x.name.toLowerCase() === myName.toLowerCase());
+    const me = res[i], pts = (R.myRound && R.myRound.points) || 0;
+    if (pts) buzz([60, 60, 120]);
+    return screen(`<div class="pill unwrap">BONUS FINAL</div>
+      <h1 class="bri big pop ${pts ? "gt-glow" : ""}">${pts ? "¡PODIO!" : i >= 0 ? "#" + (i + 1) : "¡GRACIAS POR CORRER!"}</h1>
+      <p class="lead">${me ? `Hiciste <b>${me.count}</b> taps.` : TAP.count ? `Hiciste <b>${TAP.count}</b> taps.` : ""}</p>
+      ${pts ? `<div class="sticker pop" style="padding:14px 22px;font-size:34px">+${pts} PTS</div>` : ""}${scoreBox()}`);
+  }
   const opts = S.options || [], win = opts.find((o) => o.id === S.correct) || {};
   const mine = R.myAnswer && opts.find((o) => o.id === R.myAnswer.choice);
   if (S.kind === "vote") {
     return screen(`<div class="pill after">RESULTADO</div><h2 class="bri">${esc((S.title || "").toUpperCase())}</h2>
-      <div class="sticker pop" style="padding:18px 24px;font-size:30px">${esc(win.label || "—")}</div>
+      ${img(win.photo, 130, "pop")}<div class="sticker pop" style="padding:18px 24px;font-size:26px">${esc(win.label || "—")}</div>
       <p class="lead">${mine ? `Votaste por ${esc(mine.label)}.` : "No votaste en esta."}</p>`);
   }
   const ok = R.myAnswer && R.myAnswer.choice === S.correct;
@@ -287,7 +335,7 @@ function renderReveal() {
   screen(`
     <div class="pill ${ok ? "lima" : "line"}">${esc((S.title || "").toUpperCase())}</div>
     <h1 class="bri big pop ${ok ? "gt-glow" : ""}">${ok ? "¡ACERTASTE!" : mine ? "NOP." : "NO RESPONDISTE"}</h1>
-    <p class="lead">Ganó <b>${esc(win.label || "")}</b>${ok ? "" : mine ? `. Tú dijiste ${esc(mine.label)}.` : "."}</p>
+    ${img(win.photo, 110)}<p class="lead">Ganó <b>${esc(win.label || "")}</b>${ok ? "" : mine ? `. Tú dijiste ${esc(mine.label)}.` : "."}</p>
     ${ok ? `<div class="sticker pop" style="padding:14px 22px;font-size:34px">+${pts} PTS</div>` : ""}
     ${scoreBox()}`);
 }

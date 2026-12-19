@@ -59,6 +59,10 @@ export default async (req) => {
       if (pid && ID_RE.test(pid)) {
         const me = await store.get(`players/${pid}`, { type: "json" });
         out.me = me ? { id: me.id, name: me.name } : null;
+        if (me && st.round && st.kind === "tap") {
+          const tp = await store.get(`taps/${st.round}/${pid}`, { type: "json" });
+          out.myTap = tp ? tp.count : 0;
+        }
         if (me && st.round) {
           const a = await store.get(`answers/${st.round}/${pid}`, { type: "json" });
           out.myAnswer = a ? { choice: a.choice, rank: a.rank } : null;
@@ -75,7 +79,14 @@ export default async (req) => {
       if (url.searchParams.get("host") === PIN()) {
         const ps = await players();
         out.players = ps.sort((a, b) => a.joinedAt - b.joinedAt).map((p) => ({ id: p.id, name: p.name }));
-        if (st.round) {
+        if (st.round && st.kind === "tap") {
+          const keys = await listKeys(`taps/${st.round}/`);
+          const ts = (await Promise.all(keys.map((k) => store.get(k, { type: "json" })))).filter(Boolean);
+          const names = Object.fromEntries(ps.map((p) => [p.id, p.name]));
+          out.tapTotal = ts.reduce((a, x) => a + x.count, 0);
+          out.tapTop = ts.sort((a, b) => b.count - a.count || a.t - b.t).slice(0, 8).map((x) => ({ name: names[x.pid] || "?", count: x.count }));
+          out.answerCount = ts.length;
+        } else if (st.round) {
           const as = await answers(st.round);
           out.answerCount = as.length;
           const counts = {};
@@ -119,6 +130,20 @@ export default async (req) => {
       return json({ ok: true, answer: a });
     }
 
+    if (req.method === "POST" && route === "tap") {
+      const b = await req.json();
+      if (!ID_RE.test(b.pid || "")) return json({ ok: false, error: "Jugador inválido" }, 400);
+      const st = await getState();
+      if (st.kind !== "tap" || st.phase !== "open" || st.round !== b.round) return json({ ok: false, error: "No hay carrera activa" }, 409);
+      const t = Date.now();
+      if (t > st.endsAt + GRACE_MS || t < (st.startsAt || 0) - 800) return json({ ok: false, error: "Fuera de tiempo" }, 409);
+      const count = Math.max(0, Math.min(250, Math.floor(Number(b.count) || 0)));
+      const key = `taps/${st.round}/${b.pid}`;
+      const prev = await store.get(key, { type: "json" });
+      if (!prev || count > prev.count) await store.setJSON(key, { pid: b.pid, count, t });
+      return json({ ok: true, count: Math.max(count, prev?.count || 0) });
+    }
+
     // ---------- HOST ----------
     if (req.method === "POST" && route === "host") {
       const b = await req.json();
@@ -150,11 +175,14 @@ export default async (req) => {
         if (b.fresh) {
           for (const k of await listKeys(`answers/${round}/`)) await store.delete(k);
         }
-        const options = (b.options || []).slice(0, 12).map((o) => ({ id: clean(o.id, 30), label: clean(o.label, 60), sub: clean(o.sub, 120) }));
+        const options = (b.options || []).slice(0, 12).map((o) => ({ id: clean(o.id, 30), label: clean(o.label, 60), sub: clean(o.sub, 120), photo: /^people\/[a-z0-9_-]+\.webp$/.test(o.photo || "") ? o.photo : "" }));
+        const delay = Math.max(0, Math.min(6000, Number(b.delay) || 0));
+        const startsAt = Date.now() + delay;
+        if (b.fresh) for (const k of await listKeys(`taps/${round}/`)) await store.delete(k);
         const next = {
           seq, phase: "open", round, catId: b.catId, title: clean(b.title, 80), subtitle: clean(b.subtitle, 140),
-          kind: b.kind === "vote" ? "vote" : "guess", mode: clean(b.mode || "botones", 20), options,
-          openedAt: Date.now(), endsAt: Date.now() + seconds * 1000, seconds,
+          kind: ["vote", "tap"].includes(b.kind) ? b.kind : "guess", mode: clean(b.mode || "botones", 20), options,
+          openedAt: Date.now(), startsAt, endsAt: startsAt + seconds * 1000, seconds,
         };
         await store.setJSON("state", next);
         return json({ ok: true, state: next });
@@ -173,6 +201,24 @@ export default async (req) => {
         return json({ ok: true, state: next });
       }
 
+      if (b.action === "reveal" && b.kind === "tap") {
+        const round = clean(b.round || st.round || "", 60);
+        const keys = await listKeys(`taps/${round}/`);
+        const ts = (await Promise.all(keys.map((k) => store.get(k, { type: "json" })))).filter(Boolean).sort((a, c) => c.count - a.count || a.t - c.t);
+        const ps = await players();
+        const names = Object.fromEntries(ps.map((p) => [p.id, p.name]));
+        const pts = Array.isArray(b.points) ? b.points.slice(0, 5).map((x) => Math.max(0, Math.min(50, Number(x) || 0))) : [13, 12, 11];
+        const points = {};
+        ts.filter((x) => x.count > 0).slice(0, pts.length).forEach((x, i) => (points[x.pid] = pts[i]));
+        const awards = await getAwards();
+        awards[round] = { catId: b.catId || "bonus", points };
+        await store.setJSON("awards", awards);
+        const results = ts.slice(0, 10).map((x, i) => ({ name: names[x.pid] || "?", count: x.count, pts: points[x.pid] || 0 }));
+        const next = { ...st, seq, phase: "reveal", round, catId: b.catId || "bonus", kind: "tap", title: clean(b.title ?? st.title, 80), results, total: ts.length, correct: null };
+        await store.setJSON("state", next);
+        return json({ ok: true, state: next });
+      }
+
       if (b.action === "reveal") {
         // el host manda la ronda, para que funcione aunque haya navegado hacia atrás
         if (b.round) {
@@ -180,7 +226,7 @@ export default async (req) => {
           st.catId = b.catId ?? st.catId;
           st.kind = b.kind === "vote" ? "vote" : "guess";
           st.title = clean(b.title ?? st.title, 80);
-          if (Array.isArray(b.options)) st.options = b.options.slice(0, 12).map((o) => ({ id: clean(o.id, 30), label: clean(o.label, 60), sub: clean(o.sub, 120) }));
+          if (Array.isArray(b.options)) st.options = b.options.slice(0, 12).map((o) => ({ id: clean(o.id, 30), label: clean(o.label, 60), sub: clean(o.sub, 120), photo: /^people\/[a-z0-9_-]+\.webp$/.test(o.photo || "") ? o.photo : "" }));
         }
         if (!st.round) return json({ ok: false, error: "No hay ronda" }, 409);
         const as = (await answers(st.round)).sort((x, y) => x.t - y.t);
@@ -228,7 +274,7 @@ export default async (req) => {
       }
 
       if (b.action === "reset") {
-        const prefixes = ["answers/"];
+        const prefixes = ["answers/", "taps/"];
         if (b.players) prefixes.push("players/");
         for (const p of prefixes) for (const k of await listKeys(p)) await store.delete(k);
         await store.setJSON("awards", {});
